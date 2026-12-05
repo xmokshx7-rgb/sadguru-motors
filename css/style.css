@@ -545,7 +545,7 @@ body.owner-authenticated li.owner-only-element {
   gap: 16px;
 }
 
-/* Brand Identity */
+/* Brand Identity - Bespoke Luxury Emerald & Gold Emblem */
 .brand-logo {
   display: inline-flex;
   align-items: center;
@@ -560,23 +560,28 @@ body.owner-authenticated li.owner-only-element {
 }
 
 .brand-icon-box {
-  width: 44px;
-  height: 44px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.4) 0%, rgba(13, 22, 44, 0.85) 100%);
-  border: 1.5px solid rgba(56, 189, 248, 0.4);
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 4px 14px rgba(37, 99, 235, 0.35);
+  filter: drop-shadow(0 4px 10px rgba(18, 61, 50, 0.2));
   flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.brand-logo:hover .brand-icon-box {
+  transform: scale(1.06);
+  filter: drop-shadow(0 6px 14px rgba(197, 164, 109, 0.45));
 }
 
 .brand-icon-box svg {
-  width: 32px;
-  height: 32px;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .brand-text {
@@ -587,7 +592,6 @@ body.owner-authenticated li.owner-only-element {
 .brand-name {
   font-size: 1.32rem;
   font-weight: 800;
-  color: #ffffff;
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: #123D32;
@@ -596,9 +600,9 @@ body.owner-authenticated li.owner-only-element {
 
 .brand-tagline {
   font-size: 0.7rem;
-  color: var(--electric-cyan);
+  color: #8E6E3B;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
 }
 
 /* Nav Links - Desktop Center */
@@ -3337,12 +3341,12 @@ footer, .site-footer, .footer {
     padding-right: 12px;
   }
   .brand-icon-box {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
   .brand-icon-box svg {
-    width: 24px;
-    height: 24px;
+    width: 100%;
+    height: 100%;
   }
   .brand-name {
     font-size: 1.15rem;
