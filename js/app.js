@@ -79,17 +79,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // 11. Initialize Mobile Liquid Glass Dock
   initMobileLiquidDock();
 
-  // 12. Initialize Fluid Scroll Reveal Animations & Scroll Physics
+  // 12. Initialize Fluid Scroll Reveal Animations, Scroll Physics & Mobile Carousels
   initFluidScrollReveal();
   initFluidNavigationEffects();
   initHeroCardParallax();
+  initMobileCarouselSystem();
+  initMobileBackToTop();
 });
 
 // Fluid Scroll Reveal Observer System with Smart Row Stagger
 function initFluidScrollReveal() {
   const attachReveal = () => {
     const targets = document.querySelectorAll(
-      '.section-header, .trust-card, .inventory-filters-wrap, .promise-card, .sell-step-item, .sell-form-card, .testimonial-card, .location-info-card, .location-map-card'
+      '.section-header, .trust-card, .inventory-filters-wrap, .promise-card, .sell-step-item, .sell-form-card, .testimonials-grid, .location-info-card, .map-wrapper'
     );
     if (!targets || targets.length === 0) return;
 
@@ -227,6 +229,89 @@ function initHeroCardParallax() {
     targetRx = 0;
     targetRy = 0;
     if (!rafId) rafId = window.requestAnimationFrame(animateTilt);
+  }, { passive: true });
+}
+
+// Mobile Horizontal Swipe Carousel Controller & View Toggle
+function initMobileCarouselSystem() {
+  const carsContainer = document.getElementById('cars-container');
+  if (!carsContainer) return;
+
+  let scrollTimer = null;
+  carsContainer.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      if (window.updateMobileCarouselCounter) window.updateMobileCarouselCounter();
+    }, 60);
+  }, { passive: true });
+
+  window.scrollMobileCarousel = function (containerId, direction) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const card = container.querySelector('.car-card');
+    const step = card ? card.offsetWidth + 14 : 300;
+    container.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
+  window.toggleMobileCarsView = function () {
+    const container = document.getElementById('cars-container');
+    const btn = document.getElementById('btn-toggle-cars-layout');
+    if (!container || !btn) return;
+    const isExpanded = container.classList.toggle('mobile-grid-expanded');
+    btn.classList.toggle('active', isExpanded);
+    btn.textContent = isExpanded ? 'Swipe View' : 'Grid View';
+    if (window.updateMobileCarouselCounter) window.updateMobileCarouselCounter();
+  };
+
+  window.updateMobileCarouselCounter = function (resetScroll) {
+    const container = document.getElementById('cars-container');
+    const bar = document.getElementById('mobile-cars-carousel-bar');
+    const counter = document.getElementById('mobile-cars-counter');
+    if (!container || !bar || !counter) return;
+
+    if (resetScroll) {
+      container.scrollLeft = 0;
+    }
+
+    const cards = container.querySelectorAll('.car-card');
+    const total = cards.length;
+    if (total === 0) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = '';
+
+    if (container.classList.contains('mobile-grid-expanded')) {
+      counter.textContent = `Showing All ${total} Certified Cars`;
+      return;
+    }
+
+    const firstCard = cards[0];
+    const step = firstCard ? firstCard.offsetWidth + 14 : 300;
+    const activeIndex = Math.min(Math.max(Math.round(container.scrollLeft / step) + 1, 1), total);
+    counter.textContent = `Swipe Cars • ${activeIndex} of ${total}`;
+  };
+
+  window.updateMobileCarouselCounter(false);
+}
+
+// Floating Back-to-Top Pill on Mobile for Effortless Return
+function initMobileBackToTop() {
+  if (document.getElementById('mobile-back-to-top')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'mobile-back-to-top';
+  btn.className = 'mobile-back-to-top';
+  btn.setAttribute('aria-label', 'Scroll to Top');
+  btn.textContent = '↑';
+  document.body.appendChild(btn);
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('visible', (window.scrollY || window.pageYOffset || 0) > 420);
   }, { passive: true });
 }
 

@@ -848,6 +848,7 @@ class InventoryManager {
         </div>
       `;
       if (window.lucide) lucide.createIcons();
+      if (window.updateMobileCarouselCounter) window.updateMobileCarouselCounter(true);
       return;
     }
 
@@ -918,6 +919,7 @@ class InventoryManager {
 
     if (window.lucide) lucide.createIcons();
     if (window.reobserveScrollReveal) window.reobserveScrollReveal();
+    if (window.updateMobileCarouselCounter) window.updateMobileCarouselCounter(true);
   }
 
   setupFilterEvents() {
