@@ -79,27 +79,35 @@ document.addEventListener('DOMContentLoaded', () => {
   // 11. Initialize Mobile Liquid Glass Dock
   initMobileLiquidDock();
 
-  // 12. Initialize Fluid Scroll Reveal Animations
+  // 12. Initialize Fluid Scroll Reveal Animations & Scroll Physics
   initFluidScrollReveal();
+  initFluidNavigationEffects();
+  initHeroCardParallax();
 });
 
-// Fluid Scroll Reveal Observer System
+// Fluid Scroll Reveal Observer System with Smart Row Stagger
 function initFluidScrollReveal() {
   const attachReveal = () => {
-    const targets = document.querySelectorAll('.trust-card, .car-card, .promise-card, .emi-card-layout, .testimonial-card, .location-card, .inventory-filters-wrap');
+    const targets = document.querySelectorAll(
+      '.section-header, .trust-card, .inventory-filters-wrap, .promise-card, .sell-step-item, .sell-form-card, .testimonial-card, .location-info-card, .location-map-card'
+    );
     if (!targets || targets.length === 0) return;
 
     if ('IntersectionObserver' in window) {
       const revealObserver = new IntersectionObserver((entries, observer) => {
+        let batchIndex = 0;
         entries.forEach(entry => {
           if (entry.isIntersecting) {
+            const delay = Math.min(batchIndex * 75, 320);
+            entry.target.style.setProperty('--reveal-delay', `${delay}ms`);
             entry.target.classList.add('revealed');
             observer.unobserve(entry.target);
+            batchIndex++;
           }
         });
       }, {
-        rootMargin: '0px 0px -40px 0px',
-        threshold: 0.08
+        rootMargin: '0px 0px -30px 0px',
+        threshold: 0.06
       });
 
       targets.forEach(el => {
@@ -117,6 +125,109 @@ function initFluidScrollReveal() {
 
   attachReveal();
   window.reobserveScrollReveal = attachReveal;
+}
+
+// Fluid Navbar Elevation, Scroll Progress Line & Active Section Tracking
+function initFluidNavigationEffects() {
+  const navbar = document.querySelector('.navbar');
+  let progressBar = document.querySelector('.scroll-progress-bar');
+  if (!progressBar) {
+    progressBar = document.createElement('div');
+    progressBar.className = 'scroll-progress-bar';
+    document.body.prepend(progressBar);
+  }
+
+  const navLinks = Array.from(document.querySelectorAll('.nav-links .nav-link[href^="#"]'));
+  const sectionIds = ['virtual-showroom', 'inventory', 'promise', 'sell-car', 'location'];
+  const trackedSections = sectionIds
+    .map(id => ({ id, el: document.getElementById(id) }))
+    .filter(item => item.el);
+
+  let ticking = false;
+  const updateScrollEffects = () => {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(Math.max(scrollY / docHeight, 0), 1) : 0;
+
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
+    if (navbar) {
+      navbar.classList.toggle('navbar-scrolled', scrollY > 24);
+    }
+
+    if (navLinks.length > 0 && trackedSections.length > 0) {
+      const checkY = scrollY + 150;
+      let activeId = trackedSections[0].id;
+      for (const sec of trackedSections) {
+        if (sec.el.offsetTop <= checkY) {
+          activeId = sec.id;
+        }
+      }
+      navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        link.classList.toggle('active', href === `#${activeId}`);
+      });
+    }
+
+    ticking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateScrollEffects);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  updateScrollEffects();
+}
+
+// Buttery 120Hz Interactive Pointer Tilt on Hero Showcase Card (Desktop Pointer Only)
+function initHeroCardParallax() {
+  if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    return;
+  }
+  const stageWrap = document.querySelector('.hero-banner-right');
+  const card = document.querySelector('.hero-showcase-glass-card');
+  if (!stageWrap || !card) return;
+
+  stageWrap.addEventListener('animationend', () => {
+    stageWrap.style.animation = 'none';
+  }, { once: true });
+
+  let rafId = null;
+  let targetRx = 0;
+  let targetRy = 0;
+  let currentRx = 0;
+  let currentRy = 0;
+
+  const animateTilt = () => {
+    currentRx += (targetRx - currentRx) * 0.14;
+    currentRy += (targetRy - currentRy) * 0.14;
+    stageWrap.style.transform = `perspective(1100px) rotateX(${currentRx.toFixed(2)}deg) rotateY(${currentRy.toFixed(2)}deg)`;
+
+    if (Math.abs(targetRx - currentRx) > 0.02 || Math.abs(targetRy - currentRy) > 0.02) {
+      rafId = window.requestAnimationFrame(animateTilt);
+    } else {
+      rafId = null;
+    }
+  };
+
+  stageWrap.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+    targetRy = relX * 7;
+    targetRx = -relY * 5.5;
+    if (!rafId) rafId = window.requestAnimationFrame(animateTilt);
+  }, { passive: true });
+
+  stageWrap.addEventListener('mouseleave', () => {
+    targetRx = 0;
+    targetRy = 0;
+    if (!rafId) rafId = window.requestAnimationFrame(animateTilt);
+  }, { passive: true });
 }
 
 function initMobileLiquidDock() {

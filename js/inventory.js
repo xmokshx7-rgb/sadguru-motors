@@ -851,7 +851,7 @@ class InventoryManager {
       return;
     }
 
-    container.innerHTML = cars.map(car => {
+    container.innerHTML = cars.map((car, index) => {
       const reg = (isEn ? car.reg_en : car.reg_hi) || car.reg_hi || car.reg_en || 'Certified';
       const fuel = (isEn ? car.fuel_en : car.fuel_hi) || car.fuel_hi || car.fuel_en || 'Petrol';
       const trans = (isEn ? car.trans_en : car.trans_hi) || car.trans_hi || car.trans_en || 'Manual';
@@ -863,9 +863,10 @@ class InventoryManager {
       const btnTestDrive = isEn ? 'Test Drive' : 'टेस्ट ड्राइव';
       const isSold = (car.status === 'sold');
       const priceNum = parseFloat(car.price) || 0;
+      const staggerDelay = Math.min(index, 5) * 65;
 
       return `
-        <div class="car-card" data-id="${car.id}">
+        <div class="car-card" data-id="${car.id}" style="--reveal-delay: ${staggerDelay}ms;">
           <div class="car-image-box">
             <img src="${car.image}" alt="${car.name}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80';" />
             <div class="car-badge-top-left">
