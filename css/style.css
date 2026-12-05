@@ -107,7 +107,8 @@ html {
   background-color: var(--liquid-obsidian);
   -webkit-overflow-scrolling: touch;
   text-rendering: optimizeLegibility;
-  overflow-x: clip;
+  overflow-x: clip !important;
+  max-width: 100%;
 }
 
 body {
@@ -119,10 +120,33 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
+  overflow-x: clip !important;
   position: relative;
   min-height: 100vh;
   width: 100%;
+  max-width: 100%;
+}
+
+/* Global Grid & Section Horizontal Lock (Prevents mobile stretch/zoom-out) */
+.top-bar,
+section,
+footer {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.hero-banner-container > *,
+.trust-grid > *,
+.cars-grid > *,
+.promise-grid > *,
+.sell-car-grid > *,
+.emi-card-layout > *,
+.testimonials-grid > *,
+.location-grid > *,
+.footer-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* 120Hz Hardware Composite Acceleration across key UI blocks */
@@ -823,7 +847,7 @@ body.owner-authenticated li.owner-only-element {
 
 .hero-banner-container {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   gap: 48px;
   align-items: center;
   position: relative;
@@ -835,6 +859,7 @@ body.owner-authenticated li.owner-only-element {
 .hero-banner-left {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .hero-glass-pill {
@@ -2215,7 +2240,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 @media (max-width: 900px) {
   .location-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 }
@@ -2840,7 +2865,7 @@ footer, .site-footer, .footer {
 
 .dropdown-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(18, 61, 50, 0.12);
   margin: 10px 0;
 }
 
@@ -2853,7 +2878,7 @@ footer, .site-footer, .footer {
   border-radius: 8px;
   background: none;
   border: none;
-  color: #cbd5e1;
+  color: #123D32;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -2863,16 +2888,16 @@ footer, .site-footer, .footer {
 }
 
 .dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: #FAF8F5;
+  color: #0A241D;
 }
 
 .dropdown-logout {
-  color: #f87171 !important;
+  color: #dc2626 !important;
 }
 
 .dropdown-logout:hover {
-  background: rgba(239, 68, 68, 0.12) !important;
+  background: rgba(239, 68, 68, 0.1) !important;
 }
 
 /* Auth Modal Card */
@@ -3150,6 +3175,11 @@ footer, .site-footer, .footer {
     padding-bottom: 115px !important;
   }
 
+  .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
   /* Responsive Buttons & CTAs - Eliminate Clipping on Mobile */
   .btn {
     white-space: normal;
@@ -3169,17 +3199,45 @@ footer, .site-footer, .footer {
     flex: none !important;
   }
 
-  /* Top Bar Mobile Layout */
+  /* Top Bar Mobile Layout - Crisp Single Row, Zero Wrapping Overflow */
+  .top-bar {
+    padding: 5px 0;
+  }
+
   .top-bar .container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 4px 14px;
+    padding: 2px 12px;
+    gap: 8px;
+    min-width: 0;
   }
 
   .top-bar-left {
     display: flex;
     align-items: center;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .top-bar-left .top-pill {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 3px 9px;
+    font-size: 0.7rem;
+  }
+
+  .top-bar-left .top-pill svg,
+  .top-bar-left .top-pill i {
+    flex-shrink: 0;
+  }
+
+  .top-bar-left .top-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .top-bar-left .top-hours {
@@ -3189,11 +3247,20 @@ footer, .site-footer, .footer {
   .top-bar-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
   }
 
+  .top-bar-right #user-auth-top-slot,
+  .top-bar-right .top-whatsapp,
   .top-bar-right .top-phone {
-    display: none;
+    display: none !important;
+  }
+
+  body.owner-authenticated .top-admin-badge {
+    padding: 3px 9px;
+    font-size: 0.7rem;
+    white-space: nowrap;
   }
 
   .brand-tagline {
@@ -3202,52 +3269,61 @@ footer, .site-footer, .footer {
 
   /* Luxury Front Hero Banner Mobile Responsive Framing */
   .hero-banner-section {
-    min-height: calc(100svh - 60px);
-    min-height: calc(100vh - 60px);
-    padding: 20px 0 16px;
+    min-height: calc(100svh - 96px);
+    min-height: calc(100vh - 96px);
+    padding: 16px 0 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-around;
+    justify-content: center;
   }
 
   .hero-banner-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    padding: 0 16px;
+    padding: 0 14px;
+    width: 100%;
   }
 
   .hero-banner-left {
     align-items: center;
     text-align: center;
+    width: 100%;
+    min-width: 0;
   }
 
   .hero-glass-pill {
     align-self: center;
-    padding: 5px 13px;
-    font-size: 0.76rem;
+    max-width: 100%;
+    padding: 5px 12px;
+    font-size: 0.74rem;
     margin-bottom: 10px;
+    white-space: normal;
+    line-height: 1.3;
+    justify-content: center;
   }
 
   .hero-banner-title {
     margin-bottom: 8px;
+    width: 100%;
   }
 
   .hero-banner-title .title-sub {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     margin-bottom: 4px;
     letter-spacing: 0.06em;
   }
 
   .hero-banner-title .title-main {
-    font-size: clamp(1.65rem, 6.2vw, 2.15rem);
+    font-size: clamp(1.5rem, 6.2vw, 2.05rem);
     line-height: 1.18;
+    word-break: break-word;
   }
 
   .hero-banner-desc {
-    font-size: 0.88rem;
-    line-height: 1.5;
+    font-size: 0.86rem;
+    line-height: 1.48;
     margin-bottom: 14px;
-    max-width: 95%;
+    max-width: 100%;
   }
 
   .hero-cta-cluster {
@@ -3260,18 +3336,25 @@ footer, .site-footer, .footer {
   .btn-hero-cta {
     width: 100%;
     justify-content: center;
-    padding: 12px 18px;
-    font-size: 0.92rem;
+    padding: 11px 16px;
+    font-size: 0.9rem;
   }
 
   .hero-trust-bullets {
     justify-content: center;
-    gap: 12px;
+    gap: 10px 14px;
     padding-top: 10px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
+    width: 100%;
+  }
+
+  .hero-banner-right {
+    width: 100%;
+    min-width: 0;
   }
 
   .hero-showcase-glass-card {
+    width: 100%;
     max-width: 100%;
     padding: 10px;
     border-radius: 18px;
@@ -3284,20 +3367,28 @@ footer, .site-footer, .footer {
 
   .floating-glass-badge {
     padding: 4px 9px;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
+    max-width: calc(100% - 20px);
   }
 
   .hero-car-caption {
     padding: 8px 4px 2px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 
   .hero-car-caption-name {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
+    white-space: normal;
+    text-align: left;
+    overflow: visible;
+    width: 100%;
   }
 
   .hero-scroll-prompt {
-    margin-top: 12px;
-    margin-bottom: 4px;
+    margin-top: 10px;
+    margin-bottom: 2px;
     padding: 6px 14px;
   }
 
@@ -3312,7 +3403,7 @@ footer, .site-footer, .footer {
 
   /* Trust Banner */
   .trust-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
 
@@ -3346,33 +3437,41 @@ footer, .site-footer, .footer {
 
   .search-input-box {
     width: 100%;
+    min-width: 0 !important;
+  }
+
+  .filter-categories {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
   }
 
   .filter-controls-group,
   .filter-selects {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     width: 100%;
   }
 
   .filter-selects .filter-select {
     width: 100%;
+    min-width: 0;
   }
 
   .rc-verified-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
   .cars-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
   /* EMI Calculator */
   .emi-card-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 
@@ -3390,17 +3489,17 @@ footer, .site-footer, .footer {
 
   /* Sell Car Section */
   .sell-car-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
   .sell-form-card,
   .sell-valuation-form {
-    padding: 22px 18px;
+    padding: 22px 16px;
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form-group-full {
@@ -3409,11 +3508,11 @@ footer, .site-footer, .footer {
 
   /* Testimonials & Footer */
   .testimonials-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
@@ -3440,19 +3539,39 @@ footer, .site-footer, .footer {
 /* Small Phones (< 480px) */
 @media (max-width: 480px) {
   .navbar .container {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-logo {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+  }
+  .brand-text {
+    min-width: 0;
   }
   .brand-icon-box {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
   .brand-icon-box svg {
     width: 100%;
     height: 100%;
   }
   .brand-name {
-    font-size: 1.15rem;
+    font-size: 1.06rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .user-display-name {
+    max-width: 58px;
   }
   .btn-navbar-google span {
     display: none;
